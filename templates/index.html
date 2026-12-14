@@ -3,457 +3,522 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MindPulse | AI-Powered Mental Health Assessment</title>
-    <meta name="description" content="MindPulse uses ML to analyze your social media habits, sleep, activity, and stress to compute a personalized Mental Health Score.">
-    <!-- Google Fonts -->
+    <title>MindPulse, Digital Well-Being Assessment</title>
+    <meta name="description" content="MindPulse analyzes your social media habits, sleep schedule, physical activity, and stress level to calculate your mental balance score.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <!-- Font Awesome CDN -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <!-- Chart.js CDN -->
+    <link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@300;400;500&family=Funnel+Sans:wght@400;500&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- Custom CSS -->
     <link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body>
+<div class="page-shell">
 
-    <!-- Animated Mesh Gradient Background -->
-    <div class="bg-mesh">
-        <div class="mesh-gradient"></div>
-        <div class="floating-particles" id="particles-container"></div>
-    </div>
-
-    <!-- Navigation Header -->
     <header class="navbar" id="navbar">
-        <div class="container nav-content">
-            <a href="#" class="brand" id="brand-logo">
-                <div class="brand-icon-wrap">
-                    <i class="fa-solid fa-brain"></i>
-                    <div class="brand-pulse"></div>
-                </div>
-                <span class="brand-name">Mind<span class="gradient-text">Pulse</span></span>
+        <div class="nav-pill">
+            <a href="#welcome-screen" class="brand" id="brand-logo" aria-label="MindPulse home">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 12h4l2.5-6 4 12 2.5-6H21"/>
+                    </svg>
+                </span>
+                <span>MindPulse</span>
             </a>
-            <nav class="nav-links">
-                <span class="nav-badge"><i class="fa-solid fa-microchip"></i> ML Powered</span>
-                <span class="nav-badge accent"><i class="fa-solid fa-shield-halved"></i> Private & Secure</span>
+            <nav class="nav-links" aria-label="Primary">
+                <a href="#method-section" class="nav-link">Assessment</a>
+                <a href="#rhythm-section" class="nav-link">Daily rhythm</a>
+                <a href="#registration-form" class="nav-link">Model</a>
             </nav>
+            <button type="button" class="btn btn-primary nav-cta" id="nav-start-btn">Begin check</button>
         </div>
     </header>
 
-    <main class="main-container container">
-        
-        <!-- ═══════ SECTION 1: WELCOME HERO ═══════ -->
+    <main class="main-container">
+
+        <!-- SECTION 1: HERO & OVERVIEW -->
         <section id="welcome-screen" class="screen active-screen">
-            <div class="hero-layout">
-                <div class="hero-left">
-                    <div class="hero-chip"><i class="fa-solid fa-sparkles"></i> AI Mental Wellness Assessment</div>
-                    <h1 class="hero-title">
-                        Understand Your<br>
-                        <span class="gradient-text-lg">Digital Well-Being</span><br>
-                        & Mental Balance
-                    </h1>
-                    <p class="hero-subtitle">
-                        Our machine learning model analyzes your social media habits, sleep patterns, physical activity, and stress levels to compute your personalized <strong>Mental Health Score</strong>.
-                    </p>
-                    
-                    <form id="registration-form" class="reg-form">
-                        <div class="reg-row">
-                            <div class="floating-input">
-                                <input type="text" id="user_name" placeholder=" " required autocomplete="name">
-                                <label for="user_name"><i class="fa-solid fa-user"></i> Your Name</label>
-                                <div class="input-glow"></div>
-                            </div>
-                            <div class="floating-input">
-                                <input type="number" id="reg_age" min="12" max="100" placeholder=" " required>
-                                <label for="reg_age"><i class="fa-solid fa-cake-candles"></i> Age</label>
-                                <div class="input-glow"></div>
-                            </div>
-                        </div>
-                        <button type="submit" class="btn btn-hero" id="start-btn">
-                            <span>Begin Assessment</span>
-                            <i class="fa-solid fa-arrow-right-long"></i>
-                            <div class="btn-shimmer"></div>
-                        </button>
-                    </form>
+            <div class="hero-section">
+                <div class="caustics-stage" aria-hidden="true">
+                    <canvas id="caustics-canvas" class="caustics-canvas"></canvas>
                 </div>
-                <div class="hero-right">
-                    <div class="hero-visual">
-                        <div class="visual-ring ring-1"></div>
-                        <div class="visual-ring ring-2"></div>
-                        <div class="visual-ring ring-3"></div>
-                        <div class="visual-center">
-                            <i class="fa-solid fa-heart-pulse"></i>
-                            <span>MH Score</span>
+
+                <div class="container hero-layout">
+                    <div class="hero-copy">
+                        <h1>Understand your digital well-being</h1>
+                        <p class="lead">
+                            Measure how screen time, sleep, and stress shape your daily balance.
+                        </p>
+
+                        <form id="registration-form" class="reg-form" novalidate>
+                            <div class="reg-row">
+                                <div class="field-group">
+                                    <label for="user_name">Your name</label>
+                                    <input class="input-control" type="text" id="user_name" name="user_name" placeholder="Aarav Sharma" required aria-required="true" autocomplete="name">
+                                    <span class="field-help" id="name-help" aria-live="polite"></span>
+                                </div>
+                                <div class="field-group">
+                                    <label for="reg_age">Age</label>
+                                    <input class="input-control" type="number" id="reg_age" name="reg_age" min="12" max="100" placeholder="20" required aria-required="true" inputmode="numeric">
+                                    <span class="field-help" id="age-help" aria-live="polite"></span>
+                                </div>
+                            </div>
+                            <div class="reg-actions">
+                                <button type="submit" class="btn btn-primary" id="start-btn">Begin assessment</button>
+                                <a href="#method-section" class="btn btn-clear">How it works</a>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="clear-panel sample-sheet" aria-label="Sample assessment readout">
+                        <div class="sample-top">
+                            <div>
+                                <div class="sample-title">Mental Balance Index</div>
+                                <p class="sample-caption">Sample baseline profile</p>
+                            </div>
+                            <div class="sample-score-wrap">
+                                <span class="sample-score-num">7.8</span>
+                                <span class="sample-score-den">/ 10</span>
+                                <span class="sample-tag">Optimal</span>
+                            </div>
                         </div>
-                        <div class="orbit-dot dot-1"><i class="fa-solid fa-moon"></i></div>
-                        <div class="orbit-dot dot-2"><i class="fa-solid fa-dumbbell"></i></div>
-                        <div class="orbit-dot dot-3"><i class="fa-solid fa-mobile-screen"></i></div>
-                        <div class="orbit-dot dot-4"><i class="fa-solid fa-brain"></i></div>
+
+                        <div class="sample-breakdown">
+                            <div class="sample-subhead">
+                                <span>24-Hour Day Breakdown</span>
+                                <span>24.0 h total</span>
+                            </div>
+                            <div class="sample-bar" aria-hidden="true">
+                                <div class="seg-social"></div>
+                                <div class="seg-sleep"></div>
+                                <div class="seg-study"></div>
+                                <div class="seg-activity"></div>
+                                <div class="seg-work"></div>
+                            </div>
+                            <div class="sample-metrics">
+                                <div class="sample-metric">
+                                    <span class="sample-metric-key"><span class="swatch seg-social"></span>Social</span>
+                                    <strong>4.0 h</strong>
+                                </div>
+                                <div class="sample-metric">
+                                    <span class="sample-metric-key"><span class="swatch seg-sleep"></span>Sleep</span>
+                                    <strong>7.0 h</strong>
+                                </div>
+                                <div class="sample-metric">
+                                    <span class="sample-metric-key"><span class="swatch seg-study"></span>Study</span>
+                                    <strong>4.5 h</strong>
+                                </div>
+                                <div class="sample-metric">
+                                    <span class="sample-metric-key"><span class="swatch seg-activity"></span>Activity</span>
+                                    <strong>1.5 h</strong>
+                                </div>
+                                <div class="sample-metric">
+                                    <span class="sample-metric-key"><span class="swatch seg-work"></span>Work</span>
+                                    <strong>7.0 h</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="sample-radar-row">
+                            <svg class="sample-radar-svg" viewBox="0 0 180 180" aria-hidden="true">
+                                <polygon points="90,22 158,90 90,158 22,90" fill="none" stroke="currentColor" stroke-opacity="0.14" stroke-width="1"/>
+                                <polygon points="90,44 136,90 90,136 44,90" fill="none" stroke="currentColor" stroke-opacity="0.12" stroke-width="1"/>
+                                <polygon points="90,67 113,90 90,113 67,90" fill="none" stroke="currentColor" stroke-opacity="0.10" stroke-width="1"/>
+                                <line x1="90" y1="22" x2="90" y2="158" stroke="currentColor" stroke-opacity="0.12" stroke-width="1"/>
+                                <line x1="22" y1="90" x2="158" y2="90" stroke="currentColor" stroke-opacity="0.12" stroke-width="1"/>
+                                <polygon points="90,34 142,90 90,138 42,90" fill="var(--color-accent-soft)" fill-opacity="0.7" stroke="var(--color-accent)" stroke-width="2"/>
+                                <text x="90" y="14" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity="0.65">Sleep</text>
+                                <text x="168" y="94" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity="0.65">Focus</text>
+                                <text x="90" y="174" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity="0.65">Activity</text>
+                                <text x="12" y="94" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity="0.65">Calm</text>
+                            </svg>
+                            <div class="sample-facts">
+                                <div class="sample-fact"><span>Sleep health</span><strong>88%</strong></div>
+                                <div class="sample-fact"><span>Digital balance</span><strong>67%</strong></div>
+                                <div class="sample-fact"><span>Physical vitality</span><strong>60%</strong></div>
+                                <div class="sample-fact"><span>Stress resilience</span><strong>65%</strong></div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <div class="trust-bar">
-                <div class="trust-item">
-                    <i class="fa-solid fa-bolt"></i>
-                    <span>Real-Time ML Inference</span>
+            <!-- SECTION 2: METHOD ROWS -->
+            <div id="method-section" class="section-band">
+                <div class="container">
+                    <div class="section-head-split">
+                        <h2>Three signals shape your score</h2>
+                        <p class="lead">A trained Random Forest model balances screen load against sleep, movement, and stress.</p>
+                    </div>
+                    <div class="method-rows">
+                        <div class="method-row">
+                            <h3>Demographics and study load</h3>
+                            <p>Age, academic stage, and country set baseline expectations for study commitments.</p>
+                        </div>
+                        <div class="method-row">
+                            <h3>Social platform and pickups</h3>
+                            <p>Daily hours, platform choice, purpose, and phone pickups separate passive scrolling from focus.</p>
+                        </div>
+                        <div class="method-row">
+                            <h3>Rest, activity, and stress</h3>
+                            <p>Sleep duration, exercise, and stress anchor recovery across a real 24-hour day.</p>
+                        </div>
+                    </div>
                 </div>
-                <div class="trust-divider"></div>
-                <div class="trust-item">
-                    <i class="fa-solid fa-chart-pie"></i>
-                    <span>Interactive Radar Chart</span>
-                </div>
-                <div class="trust-divider"></div>
-                <div class="trust-item">
-                    <i class="fa-solid fa-lock"></i>
-                    <span>100% Private & Local</span>
-                </div>
-                <div class="trust-divider"></div>
-                <div class="trust-item">
-                    <i class="fa-solid fa-clock"></i>
-                    <span>2-Minute Survey</span>
+            </div>
+
+            <!-- SECTION 3: DAY AS LIGHT STRIP -->
+            <div id="rhythm-section" class="section-plain">
+                <div class="container rhythm-grid">
+                    <div class="hero-copy">
+                        <h2>Twenty-four hours, accounted for</h2>
+                        <p class="lead">Social media, sleep, study, and physical activity never exceed a real day. Remaining hours automatically map to daily work and rest.</p>
+                        <div>
+                            <button type="button" class="btn btn-primary" id="rhythm-start-btn">Check your balance</button>
+                        </div>
+                    </div>
+                    <div class="rhythm-bars" aria-label="24-hour balance distribution visual">
+                        <div class="rhythm-col"><div class="rhythm-stick h-1"></div><span class="rhythm-hour">02</span></div>
+                        <div class="rhythm-col"><div class="rhythm-stick h-2"></div><span class="rhythm-hour">04</span></div>
+                        <div class="rhythm-col"><div class="rhythm-stick h-3"></div><span class="rhythm-hour">06</span></div>
+                        <div class="rhythm-col"><div class="rhythm-stick h-4 is-active"></div><span class="rhythm-hour">08</span></div>
+                        <div class="rhythm-col"><div class="rhythm-stick h-5 is-active"></div><span class="rhythm-hour">10</span></div>
+                        <div class="rhythm-col"><div class="rhythm-stick h-6"></div><span class="rhythm-hour">12</span></div>
+                        <div class="rhythm-col"><div class="rhythm-stick h-7"></div><span class="rhythm-hour">14</span></div>
+                        <div class="rhythm-col"><div class="rhythm-stick h-8"></div><span class="rhythm-hour">16</span></div>
+                        <div class="rhythm-col"><div class="rhythm-stick h-9 is-active"></div><span class="rhythm-hour">18</span></div>
+                        <div class="rhythm-col"><div class="rhythm-stick h-10"></div><span class="rhythm-hour">20</span></div>
+                        <div class="rhythm-col"><div class="rhythm-stick h-11"></div><span class="rhythm-hour">22</span></div>
+                        <div class="rhythm-col"><div class="rhythm-stick h-12"></div><span class="rhythm-hour">24</span></div>
+                    </div>
                 </div>
             </div>
         </section>
 
-        <!-- ═══════ SECTION 2: MULTI-STEP SURVEY ═══════ -->
+        <!-- SECTION 2: MULTI-STEP SURVEY -->
         <section id="survey-screen" class="screen hidden-screen">
-            <div class="survey-top-bar">
-                <div class="survey-user-info">
-                    <div class="user-avatar" id="user-avatar">F</div>
-                    <div>
-                        <span class="survey-greeting">Assessment for</span>
-                        <strong id="display-user-name">Friend</strong>
+            <div class="container survey-shell">
+                <div class="survey-top-bar">
+                    <div class="survey-user-info">
+                        <div class="user-avatar" id="user-avatar" aria-hidden="true">F</div>
+                        <div>
+                            <span class="survey-greeting">Assessment for</span>
+                            <strong class="survey-user-name" id="display-user-name">Friend</strong>
+                        </div>
+                    </div>
+                    <div class="step-pills" role="list" aria-label="Survey steps">
+                        <div class="step-pill active" data-pill="1" role="listitem"><span class="pill-num">1</span> Profile</div>
+                        <div class="step-pill" data-pill="2" role="listitem"><span class="pill-num">2</span> Digital</div>
+                        <div class="step-pill" data-pill="3" role="listitem"><span class="pill-num">3</span> Lifestyle</div>
                     </div>
                 </div>
-                <div class="step-pills">
-                    <div class="step-pill active" data-pill="1"><span class="pill-num">1</span> Profile</div>
-                    <div class="step-pill" data-pill="2"><span class="pill-num">2</span> Digital</div>
-                    <div class="step-pill" data-pill="3"><span class="pill-num">3</span> Lifestyle</div>
+
+                <div class="progress-track" aria-hidden="true">
+                    <div id="progress-fill" class="progress-fill" style="width: 33%;"></div>
                 </div>
+
+                <form id="survey-form" class="survey-card">
+
+                    <!-- STEP 1: DEMOGRAPHICS -->
+                    <div class="survey-step active-step" data-step="1">
+                        <div class="step-header">
+                            <div class="step-icon" aria-hidden="true">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="8" r="4"/>
+                                    <path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h2 class="step-title">Demographics and background</h2>
+                                <p class="step-desc">Share your gender, region, and current academic stage.</p>
+                            </div>
+                        </div>
+
+                        <div class="form-grid">
+                            <div class="field-cell">
+                                <label for="Gender">Gender</label>
+                                <div class="select-wrap">
+                                    <select id="Gender" name="Gender" class="select-control" required>
+                                        <option value="Male">Male</option>
+                                        <option value="Female">Female</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                    <svg class="select-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                                </div>
+                            </div>
+
+                            <div class="field-cell">
+                                <label for="Country">Country</label>
+                                <div class="select-wrap">
+                                    <select id="Country" name="Country" class="select-control" required>
+                                        <option value="India">India</option>
+                                        <option value="USA">USA</option>
+                                        <option value="Canada">Canada</option>
+                                        <option value="Australia">Australia</option>
+                                        <option value="UK">UK</option>
+                                        <option value="Germany">Germany</option>
+                                        <option value="Turkey">Turkey</option>
+                                        <option value="Mexico">Mexico</option>
+                                        <option value="France">France</option>
+                                        <option value="Other">Other Country</option>
+                                    </select>
+                                    <svg class="select-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                                </div>
+                            </div>
+
+                            <div class="field-cell full-width">
+                                <label for="Academic_Level">Academic level</label>
+                                <div class="select-wrap">
+                                    <select id="Academic_Level" name="Academic_Level" class="select-control" required>
+                                        <option value="High School">High School</option>
+                                        <option value="Undergraduate" selected>Undergraduate Student</option>
+                                        <option value="Graduate">Graduate / Master’s</option>
+                                        <option value="Doctorate">Doctorate / PhD</option>
+                                        <option value="Other">Other / Working Professional</option>
+                                    </select>
+                                    <svg class="select-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="step-actions">
+                            <button type="button" class="btn btn-ghost back-btn" disabled>Back</button>
+                            <button type="button" class="btn btn-primary next-btn">Digital habits</button>
+                        </div>
+                    </div>
+
+                    <!-- STEP 2: DIGITAL HABITS -->
+                    <div class="survey-step" data-step="2">
+                        <div class="step-header">
+                            <div class="step-icon" aria-hidden="true">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="7" y="2" width="10" height="20" rx="2"/>
+                                    <line x1="12" y1="18" x2="12.01" y2="18"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h2 class="step-title">Social media and phone habits</h2>
+                                <p class="step-desc">Set daily screen hours, platform, and phone pickups.</p>
+                            </div>
+                        </div>
+
+                        <div class="form-grid">
+                            <div class="field-cell">
+                                <label for="Most_Used_Platform">Primary platform</label>
+                                <div class="select-wrap">
+                                    <select id="Most_Used_Platform" name="Most_Used_Platform" class="select-control" required>
+                                        <option value="Instagram">Instagram</option>
+                                        <option value="YouTube">YouTube</option>
+                                        <option value="Facebook">Facebook</option>
+                                        <option value="LinkedIn">LinkedIn</option>
+                                        <option value="Snapchat">Snapchat</option>
+                                        <option value="TikTok">TikTok</option>
+                                        <option value="Twitter / X">Twitter / X</option>
+                                        <option value="WeChat">WeChat</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                    <svg class="select-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                                </div>
+                            </div>
+
+                            <div class="field-cell">
+                                <label for="Purpose_Of_Use">Purpose of use</label>
+                                <div class="select-wrap">
+                                    <select id="Purpose_Of_Use" name="Purpose_Of_Use" class="select-control" required>
+                                        <option value="Entertainment">Entertainment &amp; Media</option>
+                                        <option value="Education">Education &amp; Study</option>
+                                        <option value="Networking">Networking &amp; Socializing</option>
+                                        <option value="Gaming">Gaming &amp; Leisure</option>
+                                        <option value="Work / Business">Work / Business</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                    <svg class="select-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                                </div>
+                            </div>
+
+                            <div class="field-cell">
+                                <label for="Avg_Daily_Usage_Hours">
+                                    <span>Daily usage</span>
+                                    <span><span id="usage_val" class="slider-val">4.0</span> h</span>
+                                </label>
+                                <input class="range-input" type="range" id="Avg_Daily_Usage_Hours" name="Avg_Daily_Usage_Hours" min="0.5" max="15" step="0.5" value="4.0">
+                                <div class="range-labels"><span>0.5 h</span><span>15 h</span></div>
+                            </div>
+
+                            <div class="field-cell">
+                                <label for="Daily_Unlocks">Daily phone pickups</label>
+                                <input class="input-control" type="number" id="Daily_Unlocks" name="Daily_Unlocks" min="5" max="500" value="120" required inputmode="numeric">
+                            </div>
+                        </div>
+
+                        <div class="step-actions">
+                            <button type="button" class="btn btn-ghost back-btn">Back</button>
+                            <button type="button" class="btn btn-primary next-btn">Lifestyle</button>
+                        </div>
+                    </div>
+
+                    <!-- STEP 3: LIFESTYLE & 24-HOUR BUDGET -->
+                    <div class="survey-step" data-step="3">
+                        <div class="step-header">
+                            <div class="step-icon" aria-hidden="true">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="9"/>
+                                    <polyline points="12 7 12 12 15 14"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h2 class="step-title">Lifestyle and stress levels</h2>
+                                <p class="step-desc">Balance study, activity, sleep, and stress within 24 hours.</p>
+                            </div>
+                        </div>
+
+                        <div class="form-grid">
+                            <div class="field-cell">
+                                <label for="Study_Hours">
+                                    <span>Study hours</span>
+                                    <span><span id="study_val" class="slider-val">4.5</span> h</span>
+                                </label>
+                                <input class="range-input" type="range" id="Study_Hours" name="Study_Hours" min="0" max="14" step="0.5" value="4.5">
+                                <div class="range-labels"><span>0 h</span><span>14 h</span></div>
+                            </div>
+
+                            <div class="field-cell">
+                                <label for="Physical_Activity_Hours">
+                                    <span>Physical activity</span>
+                                    <span><span id="activity_val" class="slider-val">1.5</span> h</span>
+                                </label>
+                                <input class="range-input" type="range" id="Physical_Activity_Hours" name="Physical_Activity_Hours" min="0" max="8" step="0.25" value="1.5">
+                                <div class="range-labels"><span>0 h</span><span>8 h</span></div>
+                            </div>
+
+                            <div class="field-cell">
+                                <label for="Sleep_Hours_Per_Night">
+                                    <span>Sleep per night</span>
+                                    <span><span id="sleep_val" class="slider-val">7.0</span> h</span>
+                                </label>
+                                <input class="range-input" type="range" id="Sleep_Hours_Per_Night" name="Sleep_Hours_Per_Night" min="2" max="12" step="0.5" value="7.0">
+                                <div class="range-labels"><span>2 h</span><span>12 h</span></div>
+                            </div>
+
+                            <div class="field-cell">
+                                <label for="Stress_Level">Stress level</label>
+                                <div class="select-wrap">
+                                    <select id="Stress_Level" name="Stress_Level" class="select-control" required>
+                                        <option value="Low">Low Stress</option>
+                                        <option value="Medium" selected>Medium Stress</option>
+                                        <option value="High">High Stress</option>
+                                        <option value="Very High">Very High Stress</option>
+                                    </select>
+                                    <svg class="select-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 24-Hour Time Budget Breakdown -->
+                        <div class="time-budget" id="time-budget">
+                            <div class="time-budget-header">
+                                <h3>24-hour day breakdown</h3>
+                                <span class="time-budget-remaining" id="time-remaining">Daily work / free: <strong>7.0 h</strong></span>
+                            </div>
+                            <div class="time-budget-bar" role="img" aria-label="24-hour time allocation bar">
+                                <div class="tb-segment tb-social" id="tb-social" style="width: 16.67%;" title="Social Media">
+                                    <span class="tb-label">Social</span>
+                                </div>
+                                <div class="tb-segment tb-sleep" id="tb-sleep" style="width: 29.17%;" title="Sleep">
+                                    <span class="tb-label">Sleep</span>
+                                </div>
+                                <div class="tb-segment tb-study" id="tb-study" style="width: 18.75%;" title="Study">
+                                    <span class="tb-label">Study</span>
+                                </div>
+                                <div class="tb-segment tb-activity" id="tb-activity" style="width: 6.25%;" title="Activity">
+                                    <span class="tb-label">Act</span>
+                                </div>
+                                <div class="tb-segment tb-free" id="tb-free" style="width: 29.17%;" title="Daily Work / Other">
+                                    <span class="tb-label">Work</span>
+                                </div>
+                            </div>
+                            <div class="time-budget-legend">
+                                <div class="tb-legend-item"><span class="tb-dot tb-social-dot"></span><span>Social</span> <strong id="tb-social-val">4.0h</strong></div>
+                                <div class="tb-legend-item"><span class="tb-dot tb-sleep-dot"></span><span>Sleep</span> <strong id="tb-sleep-val">7.0h</strong></div>
+                                <div class="tb-legend-item"><span class="tb-dot tb-study-dot"></span><span>Study</span> <strong id="tb-study-val">4.5h</strong></div>
+                                <div class="tb-legend-item"><span class="tb-dot tb-activity-dot"></span><span>Activity</span> <strong id="tb-activity-val">1.5h</strong></div>
+                                <div class="tb-legend-item"><span class="tb-dot tb-free-dot"></span><span>Daily work</span> <strong id="tb-free-val">7.0h</strong></div>
+                            </div>
+                            <div class="time-budget-warning hidden" id="time-warning" role="alert">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.3 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/></svg>
+                                <span>Total exceeds 24 hours. Reduce one of the sliders so your day totals 24 hours or less.</span>
+                            </div>
+                        </div>
+
+                        <div class="step-actions">
+                            <button type="button" class="btn btn-ghost back-btn">Back</button>
+                            <button type="submit" class="btn btn-primary submit-btn">Calculate score</button>
+                        </div>
+                    </div>
+
+                </form>
             </div>
-            
-            <div class="progress-track">
-                <div id="progress-fill" class="progress-fill" style="width: 33%;"></div>
-            </div>
-
-            <form id="survey-form">
-                
-                <!-- STEP 1: DEMOGRAPHICS -->
-                <div class="survey-step active-step" data-step="1">
-                    <div class="step-header">
-                        <div class="step-icon-circle"><i class="fa-solid fa-user-graduate"></i></div>
-                        <div>
-                            <h2 class="step-title">Demographics & Background</h2>
-                            <p class="step-desc">Tell us a bit about your background and academic level.</p>
-                        </div>
-                    </div>
-
-                    <div class="form-grid">
-                        <div class="field-card">
-                            <label for="Gender"><i class="fa-solid fa-venus-mars"></i> Gender</label>
-                            <div class="select-wrap">
-                                <select id="Gender" name="Gender" required>
-                                    <option value="Male">Male</option>
-                                    <option value="Female">Female</option>
-                                    <option value="Other">Other</option>
-                                </select>
-                                <i class="fa-solid fa-chevron-down select-arrow"></i>
-                            </div>
-                        </div>
-
-                        <div class="field-card">
-                            <label for="Country"><i class="fa-solid fa-globe"></i> Country</label>
-                            <div class="select-wrap">
-                                <select id="Country" name="Country" required>
-                                    <option value="India">India</option>
-                                    <option value="USA">USA</option>
-                                    <option value="Canada">Canada</option>
-                                    <option value="Australia">Australia</option>
-                                    <option value="UK">UK</option>
-                                    <option value="Germany">Germany</option>
-                                    <option value="Turkey">Turkey</option>
-                                    <option value="Mexico">Mexico</option>
-                                    <option value="France">France</option>
-                                    <option value="Other">Other Country</option>
-                                </select>
-                                <i class="fa-solid fa-chevron-down select-arrow"></i>
-                            </div>
-                        </div>
-
-                        <div class="field-card full-width">
-                            <label for="Academic_Level"><i class="fa-solid fa-graduation-cap"></i> Academic Level</label>
-                            <div class="select-wrap">
-                                <select id="Academic_Level" name="Academic_Level" required>
-                                    <option value="High School">High School</option>
-                                    <option value="Undergraduate" selected>Undergraduate Student</option>
-                                    <option value="Graduate">Graduate / Master's</option>
-                                    <option value="Doctorate">Doctorate / PhD</option>
-                                    <option value="Other">Other / Working Professional</option>
-                                </select>
-                                <i class="fa-solid fa-chevron-down select-arrow"></i>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="step-actions">
-                        <button type="button" class="btn btn-ghost back-btn" disabled><i class="fa-solid fa-chevron-left"></i> Back</button>
-                        <button type="button" class="btn btn-primary next-btn">
-                            <span>Digital Habits</span> <i class="fa-solid fa-arrow-right"></i>
-                            <div class="btn-shimmer"></div>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- STEP 2: DIGITAL HABITS -->
-                <div class="survey-step" data-step="2">
-                    <div class="step-header">
-                        <div class="step-icon-circle cyan"><i class="fa-solid fa-mobile-screen"></i></div>
-                        <div>
-                            <h2 class="step-title">Social Media & Phone Habits</h2>
-                            <p class="step-desc">Share your screen time, daily unlocks, and favorite platforms.</p>
-                        </div>
-                    </div>
-
-                    <div class="form-grid">
-                        <div class="field-card">
-                            <label for="Most_Used_Platform"><i class="fa-solid fa-hashtag"></i> Primary Platform</label>
-                            <div class="select-wrap">
-                                <select id="Most_Used_Platform" name="Most_Used_Platform" required>
-                                    <option value="Instagram">Instagram</option>
-                                    <option value="YouTube">YouTube</option>
-                                    <option value="Facebook">Facebook</option>
-                                    <option value="LinkedIn">LinkedIn</option>
-                                    <option value="Snapchat">Snapchat</option>
-                                    <option value="TikTok">TikTok</option>
-                                    <option value="Twitter / X">Twitter / X</option>
-                                    <option value="WeChat">WeChat</option>
-                                    <option value="Other">Other</option>
-                                </select>
-                                <i class="fa-solid fa-chevron-down select-arrow"></i>
-                            </div>
-                        </div>
-
-                        <div class="field-card">
-                            <label for="Purpose_Of_Use"><i class="fa-solid fa-bullseye"></i> Purpose of Use</label>
-                            <div class="select-wrap">
-                                <select id="Purpose_Of_Use" name="Purpose_Of_Use" required>
-                                    <option value="Entertainment">Entertainment & Media</option>
-                                    <option value="Education">Education & Study</option>
-                                    <option value="Networking">Networking & Socializing</option>
-                                    <option value="Gaming">Gaming & Leisure</option>
-                                    <option value="Work / Business">Work / Business</option>
-                                    <option value="Other">Other</option>
-                                </select>
-                                <i class="fa-solid fa-chevron-down select-arrow"></i>
-                            </div>
-                        </div>
-
-                        <div class="field-card">
-                            <label for="Avg_Daily_Usage_Hours">
-                                <i class="fa-solid fa-clock"></i> Daily Usage: <span id="usage_val" class="slider-val">4.0</span> hrs
-                            </label>
-                            <input type="range" id="Avg_Daily_Usage_Hours" name="Avg_Daily_Usage_Hours" min="0.5" max="15" step="0.5" value="4.0">
-                            <div class="range-labels"><span>0.5h</span><span>15h</span></div>
-                        </div>
-
-                        <div class="field-card">
-                            <label for="Daily_Unlocks"><i class="fa-solid fa-lock-open"></i> Daily Phone Unlocks</label>
-                            <input type="number" id="Daily_Unlocks" name="Daily_Unlocks" min="5" max="500" value="120" required>
-                        </div>
-                    </div>
-
-                    <div class="step-actions">
-                        <button type="button" class="btn btn-ghost back-btn"><i class="fa-solid fa-chevron-left"></i> Back</button>
-                        <button type="button" class="btn btn-primary next-btn">
-                            <span>Lifestyle</span> <i class="fa-solid fa-arrow-right"></i>
-                            <div class="btn-shimmer"></div>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- STEP 3: LIFESTYLE -->
-                <div class="survey-step" data-step="3">
-                    <div class="step-header">
-                        <div class="step-icon-circle green"><i class="fa-solid fa-heart-pulse"></i></div>
-                        <div>
-                            <h2 class="step-title">Lifestyle & Stress Levels</h2>
-                            <p class="step-desc">Help us gauge your sleep, exercise, study load, and stress.</p>
-                        </div>
-                    </div>
-
-                    <div class="form-grid">
-                        <div class="field-card">
-                            <label for="Study_Hours">
-                                <i class="fa-solid fa-book-open"></i> Study Hours: <span id="study_val" class="slider-val">4.5</span> hrs
-                            </label>
-                            <input type="range" id="Study_Hours" name="Study_Hours" min="0" max="14" step="0.5" value="4.5">
-                            <div class="range-labels"><span>0h</span><span>14h</span></div>
-                        </div>
-
-                        <div class="field-card">
-                            <label for="Physical_Activity_Hours">
-                                <i class="fa-solid fa-person-running"></i> Activity: <span id="activity_val" class="slider-val">1.5</span> hrs
-                            </label>
-                            <input type="range" id="Physical_Activity_Hours" name="Physical_Activity_Hours" min="0" max="8" step="0.25" value="1.5">
-                            <div class="range-labels"><span>0h</span><span>8h</span></div>
-                        </div>
-
-                        <div class="field-card">
-                            <label for="Sleep_Hours_Per_Night">
-                                <i class="fa-solid fa-moon"></i> Sleep: <span id="sleep_val" class="slider-val">7.0</span> hrs
-                            </label>
-                            <input type="range" id="Sleep_Hours_Per_Night" name="Sleep_Hours_Per_Night" min="2" max="12" step="0.5" value="7.0">
-                            <div class="range-labels"><span>2h</span><span>12h</span></div>
-                        </div>
-
-                        <div class="field-card">
-                            <label for="Stress_Level"><i class="fa-solid fa-gauge-high"></i> Stress Level</label>
-                            <div class="select-wrap">
-                                <select id="Stress_Level" name="Stress_Level" required>
-                                    <option value="Low">Low Stress</option>
-                                    <option value="Medium" selected>Medium Stress</option>
-                                    <option value="High">High Stress</option>
-                                    <option value="Very High">Very High Stress</option>
-                                </select>
-                                <i class="fa-solid fa-chevron-down select-arrow"></i>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 24-Hour Time Budget Breakdown -->
-                    <div class="time-budget" id="time-budget">
-                        <div class="time-budget-header">
-                            <h4><i class="fa-solid fa-clock"></i> 24-Hour Day Breakdown</h4>
-                            <span class="time-budget-remaining" id="time-remaining">Free: <strong>7.0h</strong></span>
-                        </div>
-                        <div class="time-budget-bar">
-                            <div class="tb-segment tb-social" id="tb-social" style="width: 16.67%;" title="Social Media">
-                                <span class="tb-label">📱</span>
-                            </div>
-                            <div class="tb-segment tb-sleep" id="tb-sleep" style="width: 29.17%;" title="Sleep">
-                                <span class="tb-label">🌙</span>
-                            </div>
-                            <div class="tb-segment tb-study" id="tb-study" style="width: 18.75%;" title="Study">
-                                <span class="tb-label">📚</span>
-                            </div>
-                            <div class="tb-segment tb-activity" id="tb-activity" style="width: 6.25%;" title="Activity">
-                                <span class="tb-label">🏃</span>
-                            </div>
-                            <div class="tb-segment tb-free" id="tb-free" style="width: 29.17%;" title="Daily Work / Other">
-                                <span class="tb-label">💼</span>
-                            </div>
-                        </div>
-                        <div class="time-budget-legend">
-                            <div class="tb-legend-item"><span class="tb-dot tb-social-dot"></span> Social Media: <strong id="tb-social-val">4.0h</strong></div>
-                            <div class="tb-legend-item"><span class="tb-dot tb-sleep-dot"></span> Sleep: <strong id="tb-sleep-val">7.0h</strong></div>
-                            <div class="tb-legend-item"><span class="tb-dot tb-study-dot"></span> Study: <strong id="tb-study-val">4.5h</strong></div>
-                            <div class="tb-legend-item"><span class="tb-dot tb-activity-dot"></span> Activity: <strong id="tb-activity-val">1.5h</strong></div>
-                            <div class="tb-legend-item"><span class="tb-dot tb-free-dot"></span> Daily Work: <strong id="tb-free-val">7.0h</strong></div>
-                        </div>
-                        <div class="time-budget-warning hidden" id="time-warning">
-                            <i class="fa-solid fa-triangle-exclamation"></i>
-                            <span>Total exceeds 24 hours! Please adjust your values.</span>
-                        </div>
-                    </div>
-
-                    <div class="step-actions">
-                        <button type="button" class="btn btn-ghost back-btn"><i class="fa-solid fa-chevron-left"></i> Back</button>
-                        <button type="submit" class="btn btn-hero submit-btn">
-                            <span>Analyze with ML</span>
-                            <i class="fa-solid fa-wand-magic-sparkles"></i>
-                            <div class="btn-shimmer"></div>
-                        </button>
-                    </div>
-                </div>
-
-            </form>
         </section>
 
         <!-- LOADING OVERLAY -->
-        <div id="loading-overlay" class="loading-overlay hidden">
+        <div id="loading-overlay" class="loading-overlay hidden" role="status" aria-live="polite">
             <div class="loading-card">
-                <div class="dna-loader">
-                    <div class="dna-dot"></div>
-                    <div class="dna-dot"></div>
-                    <div class="dna-dot"></div>
-                    <div class="dna-dot"></div>
-                    <div class="dna-dot"></div>
-                </div>
-                <h3>Analyzing Your Data...</h3>
-                <p>Feeding inputs into Random Forest ML Model</p>
-                <div class="loading-progress">
-                    <div class="loading-progress-fill"></div>
-                </div>
+                <div class="water-spinner keep-motion" aria-hidden="true"></div>
+                <h3>Analyzing your responses</h3>
+                <p>Evaluating your daily habits through the Random Forest model.</p>
             </div>
         </div>
 
-        <!-- ═══════ SECTION 3: RESULTS DASHBOARD ═══════ -->
+        <!-- SECTION 3: RESULTS DASHBOARD -->
         <section id="results-screen" class="screen hidden-screen">
-            <div class="results-top">
-                <div class="results-header-info">
-                    <span class="result-chip success"><i class="fa-solid fa-circle-check"></i> Assessment Complete</span>
-                    <h2 class="results-title">Mental Health Analysis for <span id="res-user-name" class="gradient-text">User</span></h2>
-                    <div class="model-meta">
-                        <i class="fa-solid fa-microchip"></i>
-                        <span>Model: <strong id="model-display-name">Mental_Health_Model.pkl</strong> &middot; <span id="model-display-type">RandomForestRegressor</span></span>
-                    </div>
-                </div>
-                <button id="btn-print" class="btn btn-outline-glow" onclick="window.print()">
-                    <i class="fa-solid fa-download"></i> Export
-                </button>
-            </div>
-
-            <div class="dashboard-grid">
-                
-                <!-- MAIN SCORE CARD -->
-                <div class="dash-card score-card">
-                    <h3><i class="fa-solid fa-heartbeat"></i> Mental Health Index</h3>
-                    <div class="score-ring-wrap">
-                        <svg class="score-svg" viewBox="0 0 120 120">
-                            <defs>
-                                <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                                    <stop offset="0%" style="stop-color:#6366f1"/>
-                                    <stop offset="100%" style="stop-color:#a855f7"/>
-                                </linearGradient>
-                            </defs>
-                            <circle class="score-bg-ring" cx="60" cy="60" r="50"></circle>
-                            <circle id="score-progress-circle" class="score-fg-ring" cx="60" cy="60" r="50"></circle>
-                        </svg>
-                        <div class="score-inner">
-                            <span id="score-display-num" class="score-number">0.0</span>
-                            <span class="score-label">/ 10</span>
+            <div class="container results-shell">
+                <div class="results-top">
+                    <div>
+                        <div class="result-status">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                            <span>Assessment complete</span>
+                        </div>
+                        <h2 class="results-title">Mental health analysis for <span id="res-user-name">User</span></h2>
+                        <div class="model-meta">
+                            <span>Model: <strong id="model-display-name">Mental_Health_Model.pkl</strong></span>
+                            <span>Estimator: <strong id="model-display-type">RandomForestRegressor</strong></span>
                         </div>
                     </div>
-                    <div id="status-badge" class="status-chip">Calculating...</div>
-                    <p id="summary-text" class="score-summary">Analyzing model feedback...</p>
+                    <button id="btn-print" type="button" class="btn btn-clear btn-print-hide" onclick="window.print()">Export report</button>
                 </div>
 
-                <!-- RADAR CHART CARD -->
-                <div class="dash-card chart-card">
-                    <h3><i class="fa-solid fa-radar"></i> Wellness Balance Breakdown</h3>
-                    <div class="chart-container">
-                        <canvas id="wellnessRadarChart"></canvas>
+                <div class="dashboard-grid">
+                    <div class="dash-card score-card">
+                        <h3>Mental Health Index</h3>
+                        <div class="score-ring-wrap">
+                            <svg class="score-svg" viewBox="0 0 120 120" aria-hidden="true">
+                                <circle class="score-bg-ring" cx="60" cy="60" r="50"></circle>
+                                <circle id="score-progress-circle" class="score-fg-ring" cx="60" cy="60" r="50"></circle>
+                            </svg>
+                            <div class="score-inner">
+                                <span id="score-display-num" class="score-number">0.0</span>
+                                <span class="score-label">/ 10</span>
+                            </div>
+                        </div>
+                        <div id="status-badge" class="status-chip">Calculating</div>
+                        <p id="summary-text" class="score-summary">Analyzing model feedback.</p>
+                    </div>
+
+                    <div class="dash-card chart-card">
+                        <h3>Wellness balance breakdown</h3>
+                        <div class="chart-container">
+                            <canvas id="wellnessRadarChart" role="img" aria-label="Wellness balance radar chart"></canvas>
+                        </div>
                     </div>
                 </div>
 
-            </div>
-
-            <!-- RECOMMENDATIONS SECTION -->
-            <div class="recs-section">
-                <h3 class="section-title"><i class="fa-solid fa-lightbulb"></i> Personalized AI Insights & Recommendations</h3>
-                <div id="recommendations-grid" class="recs-grid">
-                    <!-- Dynamic tips rendered here -->
+                <div class="recs-section">
+                    <h2>Personalized insights and recommendations</h2>
+                    <div id="recommendations-grid" class="recs-grid"></div>
                 </div>
-            </div>
 
-            <!-- ACTIONS -->
-            <div class="result-actions">
-                <button id="retake-btn" class="btn btn-primary btn-lg">
-                    <i class="fa-solid fa-rotate-left"></i> Retake Assessment
-                    <div class="btn-shimmer"></div>
-                </button>
+                <div class="result-actions">
+                    <button id="retake-btn" type="button" class="btn btn-primary">Retake assessment</button>
+                </div>
             </div>
         </section>
 
@@ -461,14 +526,12 @@
 
     <footer class="footer">
         <div class="container footer-inner">
-            <div class="footer-brand">
-                <i class="fa-solid fa-brain"></i> Mind<span class="gradient-text">Pulse</span>
-            </div>
-            <p>&copy; 2026 MindPulse ML Project &middot; Trained on Student Social Media & Mental Health Impact Dataset</p>
+            <div class="footer-brand">MindPulse</div>
+            <p class="footer-note">Trained on the Student Social Media and Mental Health Impact Dataset. Private local inference.</p>
         </div>
     </footer>
 
-    <!-- Custom JS Script -->
-    <script src="/static/js/main.js"></script>
+</div>
+<script src="/static/js/main.js"></script>
 </body>
 </html>
