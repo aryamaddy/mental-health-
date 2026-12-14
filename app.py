@@ -11,14 +11,16 @@ app = Flask(
 )
 
 # Load the trained model pipeline
-MODEL_PATH = os.path.join(os.path.dirname(__file__), 'Mental_Health_Model.pkl')
+MODEL_PATH = os.path.join(BASE_DIR, 'Mental_Health_Model.pkl')
 model = None
+model_load_error = None
 
 try:
     model = joblib.load(MODEL_PATH)
     print("Mental Health ML Model loaded successfully!")
 except Exception as e:
-    print(f"Error loading model: {e}")
+    model_load_error = f"{type(e).__name__}: {e}"
+    print(f"Error loading model: {model_load_error}")
 
 TOP_COUNTRIES = ['India', 'USA', 'Canada', 'Australia', 'UK', 'Germany', 'Turkey', 'Mexico', 'France']
 
@@ -144,6 +146,18 @@ def calculate_insights(user_data, predicted_score):
         }
     }
 
+@app.route('/api/health', methods=['GET'])
+def health():
+    import sys
+    import sklearn
+    return jsonify({
+        "model_loaded": model is not None,
+        "model_exists": os.path.exists(MODEL_PATH),
+        "model_load_error": model_load_error,
+        "python": sys.version,
+        "sklearn": sklearn.__version__
+    })
+
 @app.route('/api/options', methods=['GET'])
 def get_options():
     return jsonify({
@@ -161,6 +175,8 @@ def catch_all(path):
     clean_path = (path or '').strip('/')
     if request.method == 'POST' or clean_path.endswith('api/predict') or clean_path == 'predict':
         return predict()
+    elif clean_path.endswith('api/health') or clean_path == 'health':
+        return health()
     elif clean_path.endswith('api/options') or clean_path == 'options':
         return get_options()
     else:
@@ -169,7 +185,7 @@ def catch_all(path):
 @app.route('/api/predict', methods=['POST'])
 def predict():
     if model is None:
-        return jsonify({"error": "ML Model is not loaded properly on the server."}), 500
+        return jsonify({"error": f"ML Model is not loaded properly on the server. ({model_load_error or 'unknown error'})"}), 500
     
     try:
         data = request.get_json()
