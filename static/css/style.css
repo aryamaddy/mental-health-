@@ -243,6 +243,7 @@
 
 .sample-sheet {
   grid-column: 3;
+}
 
 .hero-copy .lead {
   max-width: 44ch;
@@ -621,7 +622,7 @@
 
 /* ─── Survey Workspace Screen ─── */
 .survey-shell {
-  padding-block: var(--space-xl) var(--section-gap-s);
+  padding-block: var(--space-2xl) var(--section-gap-s);
 }
 
 .survey-shell > .survey-top-bar,
